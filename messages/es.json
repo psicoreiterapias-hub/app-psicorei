@@ -231,5 +231,47 @@
     "DE": "Alemania",
     "FR": "Francia",
     "IT": "Italia"
+  },
+  "therapist": {
+    "evaluations": {
+      "title": "Evaluaciones",
+      "subtitle": "Evaluaciones biomagnéticas completadas — vista clínica.",
+      "score": "Score {score}%",
+      "patternsCount": "{count} patrones",
+      "inferencePending": "Sin inferencia clínica",
+      "empty": {
+        "title": "Sin evaluaciones",
+        "body": "Cuando un paciente complete una evaluación, aparecerá aquí."
+      }
+    },
+    "clinical": {
+      "back": "← Evaluaciones",
+      "title": "Evaluación · {patient}",
+      "badge": "ClinicalReport",
+      "completedAt": "Completada {date}",
+      "overallScore": "Indicador general",
+      "engineVersion": "Motor de inferencia {version}",
+      "patternsTitle": "Patrones detectados",
+      "patternsEmpty": "No se detectaron patrones con el umbral actual.",
+      "pairsTitle": "Pares biomagnéticos",
+      "pairsEmpty": "No hay pares asociados a los patrones detectados.",
+      "suggestProfessional": "Se sugiere orientación profesional adicional según el score del paciente.",
+      "disclaimer": "Vista clínica para profesionales. No constituye diagnóstico médico. El paciente no ve esta información.",
+      "durationMinutes": "{minutes} min",
+      "inferencePending": {
+        "title": "Inferencia clínica no disponible",
+        "body": "Esta evaluación solo tiene scoring del cuestionario. Activa inference_engine o INFERENCE_ENGINE_ENABLED para generar patrones y pares."
+      },
+      "table": {
+        "pattern": "Patrón",
+        "area": "Área",
+        "score": "Score",
+        "reference": "Ref. interna",
+        "pair": "Par",
+        "points": "Puntos",
+        "duration": "Duración",
+        "notes": "Observaciones"
+      }
+    }
   }
 }

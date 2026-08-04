@@ -113,17 +113,21 @@ export async function getPatientWellnessSnapshot(
 
   const wellnessAreas = (latestResult?.wellness_areas ?? []) as Array<{
     section_name?: string;
+    section_label?: string;
     score?: number;
     symptom_count?: number;
   }>;
 
   const areas: WellnessAreaLevel[] =
     wellnessAreas.length > 0
-      ? wellnessAreas.slice(0, 5).map((area, index) => ({
-          id: mapSectionToAreaId(area.section_name ?? `area-${index}`),
-          label: area.section_name ?? `area-${index}`,
-          level: scoreToLevel(Number(area.score ?? 0)),
-        }))
+      ? wellnessAreas.slice(0, 5).map((area, index) => {
+          const label = area.section_name ?? area.section_label ?? `area-${index}`;
+          return {
+            id: mapSectionToAreaId(label),
+            label,
+            level: scoreToLevel(Number(area.score ?? 0)),
+          };
+        })
       : DEFAULT_AREAS;
 
   const recommendations = (

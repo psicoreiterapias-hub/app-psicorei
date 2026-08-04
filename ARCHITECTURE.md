@@ -51,6 +51,7 @@ Developer → Husky (pre-commit/pre-push) → lint-staged
 ## Key subsystems (unchanged in Sprint 0)
 
 - **Questionnaire Engine** — `src/lib/questionnaire-engine/`
+- **Inference Engine** — `src/lib/inference-engine/` (pattern matching, `ie-1.0.0`)
 - **Knowledge Base import** — `src/lib/knowledge-importer/`
 - **Evaluation UI** — `src/components/evaluation/` (migration to DS planned Sprint 1)
 
@@ -67,5 +68,6 @@ Developer → Husky (pre-commit/pre-push) → lint-staged
 | `NEXT_PUBLIC_SUPABASE_URL`      | Supabase project              |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Client auth                   |
 | `CHROMATIC_PROJECT_TOKEN`       | Visual regression (CI secret) |
+| `INFERENCE_ENGINE_ENABLED`      | Bypass ICE gate for local IE  |
 
 See `.env.example` for the full list.

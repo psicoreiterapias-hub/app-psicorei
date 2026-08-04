@@ -231,5 +231,47 @@
     "DE": "Germany",
     "FR": "France",
     "IT": "Italy"
+  },
+  "therapist": {
+    "evaluations": {
+      "title": "Evaluations",
+      "subtitle": "Completed biomagnetic evaluations — clinical view.",
+      "score": "Score {score}%",
+      "patternsCount": "{count} patterns",
+      "inferencePending": "No clinical inference",
+      "empty": {
+        "title": "No evaluations",
+        "body": "When a patient completes an evaluation, it will appear here."
+      }
+    },
+    "clinical": {
+      "back": "← Evaluations",
+      "title": "Evaluation · {patient}",
+      "badge": "ClinicalReport",
+      "completedAt": "Completed {date}",
+      "overallScore": "Overall indicator",
+      "engineVersion": "Inference engine {version}",
+      "patternsTitle": "Detected patterns",
+      "patternsEmpty": "No patterns met the current threshold.",
+      "pairsTitle": "Biomagnetic pairs",
+      "pairsEmpty": "No pairs linked to detected patterns.",
+      "suggestProfessional": "Additional professional guidance is suggested based on the patient's score.",
+      "disclaimer": "Clinical view for professionals only. Not a medical diagnosis. Patients never see this information.",
+      "durationMinutes": "{minutes} min",
+      "inferencePending": {
+        "title": "Clinical inference unavailable",
+        "body": "This evaluation only has questionnaire scoring. Enable inference_engine or INFERENCE_ENGINE_ENABLED to generate patterns and pairs."
+      },
+      "table": {
+        "pattern": "Pattern",
+        "area": "Area",
+        "score": "Score",
+        "reference": "Internal ref.",
+        "pair": "Pair",
+        "points": "Points",
+        "duration": "Duration",
+        "notes": "Notes"
+      }
+    }
   }
 }

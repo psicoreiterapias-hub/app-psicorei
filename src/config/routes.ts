@@ -85,6 +85,7 @@ export const THERAPIST_ROUTES = {
   dashboard: "/therapist/dashboard",
   patients: "/therapist/patients",
   evaluations: "/therapist/evaluations",
+  evaluationDetail: (id: string) => `/therapist/evaluations/${id}`,
   knowledge: "/therapist/knowledge",
   schedule: "/therapist/schedule",
   profile: "/therapist/profile",

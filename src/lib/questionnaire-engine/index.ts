@@ -15,6 +15,7 @@ export type { QuestionResponseValue } from "./runtime/evaluate-when";
 export { evaluateWhen, visibleFollowups } from "./runtime/evaluate-when";
 export type { EvaluationOutput } from "./runtime/score-evaluation";
 export { buildEvaluationOutput } from "./runtime/score-evaluation";
+export type { CompletedEvaluationOutput } from "./services/evaluation-service";
 export type {
   CompileQuestionnaireResult,
   FollowupQuestion,

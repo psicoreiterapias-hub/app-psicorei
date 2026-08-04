@@ -12,6 +12,7 @@ export default defineConfig({
     include: [
       "src/design-system/**/*.test.{ts,tsx}",
       "src/design-system/**/*.a11y.test.{ts,tsx}",
+      "src/lib/inference-engine/**/*.test.ts",
     ],
     coverage: {
       provider: "v8",

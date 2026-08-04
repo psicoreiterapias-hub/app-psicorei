@@ -1,12 +1,21 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { isInferenceEngineEnabled } from "@/lib/ice/features";
+import { runInference, type InferenceOutput } from "@/lib/inference-engine";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { dedupeRuntimeQuestions } from "../plain-language/dedupe-questions";
 import { loadActiveQuestionnaire } from "../runtime/build-questionnaire";
 import type { QuestionResponseValue } from "../runtime/evaluate-when";
-import { buildEvaluationOutput } from "../runtime/score-evaluation";
+import {
+  buildEvaluationOutput,
+  type EvaluationOutput,
+} from "../runtime/score-evaluation";
 import { QuestionConfigSchema } from "../schema/question-config";
+
+export type CompletedEvaluationOutput = EvaluationOutput & {
+  inference?: InferenceOutput | null;
+};
 
 export async function startEvaluation(supabase: SupabaseClient, userId: string) {
   const questionnaire = await loadActiveQuestionnaire(supabase);
@@ -93,10 +102,12 @@ export async function completeEvaluation(
   supabase: SupabaseClient,
   evaluationId: string,
   userId: string
-) {
+): Promise<CompletedEvaluationOutput> {
   const { data: evaluation, error: evalErr } = await supabase
     .from("biomagnetic_evaluations")
-    .select("id, user_id, status, questionnaire_id, metadata")
+    .select(
+      "id, user_id, status, questionnaire_id, metadata, kb_import_batch_id, kb_fingerprint, kb_version_label, questionnaire_version, questionnaire_engine_version, inference_engine_version, engine_snapshot"
+    )
     .eq("id", evaluationId)
     .single();
 
@@ -197,27 +208,99 @@ export async function completeEvaluation(
 
   const admin = createAdminClient();
 
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("country_code")
+    .eq("id", userId)
+    .maybeSingle();
+
+  const inferenceEnabled = await isInferenceEngineEnabled(
+    admin,
+    userId,
+    profile?.country_code
+  );
+
+  let inference: InferenceOutput | null = null;
+  if (inferenceEnabled) {
+    inference = await runInference({
+      supabase: admin,
+      questionnaireOutput: output,
+      kbBatchId: evaluation.kb_import_batch_id,
+    });
+  }
+
+  const metadata = evaluation.metadata as Record<string, unknown> | null;
+  const kbBatchId =
+    evaluation.kb_import_batch_id ??
+    (typeof metadata?.kb_batch_id === "string" ? metadata.kb_batch_id : null);
+
+  const engineSnapshot =
+    evaluation.engine_snapshot && typeof evaluation.engine_snapshot === "object"
+      ? {
+          ...(evaluation.engine_snapshot as Record<string, unknown>),
+          inference: {
+            engine_version: inference?.engine_version ?? null,
+            available: Boolean(inference),
+            matched_pattern_count: inference?.matched_patterns.length ?? 0,
+          },
+        }
+      : evaluation.engine_snapshot;
+
+  const inferenceVersion = inference?.engine_version ?? null;
+  const engineVersionLabel = inferenceVersion ?? "qe-1.0.0";
+
+  const wellnessAreas = output.affected_sections.map((section) => ({
+    section_slug: section.section_slug,
+    section_label: section.section_label,
+    section_name: section.section_label,
+    score: Math.round(section.score * 100),
+    symptom_count: section.symptom_count,
+  }));
+
   const { error: resultErr } = await admin.from("biomagnetic_results").insert({
     evaluation_id: evaluationId,
     overall_score: output.overall_score,
-    wellness_areas: output.affected_sections,
-    user_recommendations: [],
+    wellness_areas: wellnessAreas,
+    user_recommendations: inference?.user_recommendations ?? [],
     suggest_professional: output.overall_score >= 0.65,
-    engine_version: "qe-1.0.0",
+    engine_version: engineVersionLabel,
+    kb_import_batch_id: kbBatchId,
+    kb_fingerprint: evaluation.kb_fingerprint,
+    kb_version_label: evaluation.kb_version_label,
+    questionnaire_id: evaluation.questionnaire_id,
+    questionnaire_version: evaluation.questionnaire_version,
+    questionnaire_engine_version: evaluation.questionnaire_engine_version ?? "qe-1.0.0",
+    inference_engine_version: inferenceVersion,
+    engine_snapshot: engineSnapshot,
   });
 
   if (resultErr) throw new Error(resultErr.message);
+
+  if (inference) {
+    const { error: extErr } = await admin
+      .from("biomagnetic_therapist_extensions")
+      .insert({
+        evaluation_id: evaluationId,
+        matched_pattern_ids: inference.matched_pattern_ids,
+        therapist_view: inference.therapist_view,
+      });
+    if (extErr) throw new Error(extErr.message);
+  }
 
   const { error: updateErr } = await supabase
     .from("biomagnetic_evaluations")
     .update({
       status: "completed",
       completed_at: new Date().toISOString(),
+      inference_engine_version: inferenceVersion,
+      engine_snapshot: engineSnapshot,
       metadata: {
         ...(evaluation.metadata as object),
         output_summary: {
           detected_count: output.detected_symptoms.length,
           overall_score: output.overall_score,
+          inference_enabled: inferenceEnabled,
+          matched_pattern_count: inference?.matched_patterns.length ?? 0,
         },
       },
     })
@@ -225,5 +308,8 @@ export async function completeEvaluation(
 
   if (updateErr) throw new Error(updateErr.message);
 
-  return output;
+  return {
+    ...output,
+    inference,
+  };
 }
