@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
+
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-type RouteContext = { params: Promise<{ id: string }> };
+interface RouteContext {
+  params: Promise<{ id: string }>;
+}
 
 export async function PATCH(request: Request, context: RouteContext) {
   const auth = await requireAdmin();
@@ -11,9 +14,8 @@ export async function PATCH(request: Request, context: RouteContext) {
   const { id } = await context.params;
   const body = await request.json();
   const admin = createAdminClient();
-  const kb = admin.schema("knowledge");
 
-  const { data, error } = await kb
+  const { data, error } = await admin
     .from("kb_wellness_patterns")
     .update({
       internal_reference: body.internal_reference,

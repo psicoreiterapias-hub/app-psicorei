@@ -1,0 +1,5 @@
+{
+  "projectId": "psicorei-design-system",
+  "storybookBuildDir": "storybook-static",
+  "zip": true
+}

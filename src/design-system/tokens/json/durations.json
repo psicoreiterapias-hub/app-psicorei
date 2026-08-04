@@ -1,0 +1,7 @@
+{
+  "toast": "3000ms",
+  "snackbar": "5000ms",
+  "tooltipDelay": "300ms",
+  "debounce": "300ms",
+  "autosave": "500ms"
+}

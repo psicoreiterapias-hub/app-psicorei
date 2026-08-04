@@ -30,19 +30,19 @@ supabase/
 
 ## Schemas
 
-| Schema | Contenido |
-|--------|-----------|
-| `public` | Perfiles, evaluaciones, suscripciones, resultados usuario |
-| `knowledge` | Base de conocimiento biomagnética y ayurvédica |
-| `admin` | Audit logs |
+| Schema      | Contenido                                                 |
+| ----------- | --------------------------------------------------------- |
+| `public`    | Perfiles, evaluaciones, suscripciones, resultados usuario |
+| `knowledge` | Base de conocimiento biomagnética y ayurvédica            |
+| `admin`     | Audit logs                                                |
 
 ## Roles (RBAC)
 
-| Rol | Descripción |
-|-----|-------------|
-| `user` | Usuario final — evaluaciones, resultados filtrados |
-| `therapist` | Ve evaluaciones técnicas y pares biomagnéticos |
-| `psicorei_admin` | Gestión KB, importaciones, usuarios, audit |
+| Rol              | Descripción                                        |
+| ---------------- | -------------------------------------------------- |
+| `user`           | Usuario final — evaluaciones, resultados filtrados |
+| `therapist`      | Ve evaluaciones técnicas y pares biomagnéticos     |
+| `psicorei_admin` | Gestión KB, importaciones, usuarios, audit         |
 
 ## Cómo aplicar las migraciones
 
@@ -105,12 +105,12 @@ Obtén tu UUID en **Authentication → Users** en el dashboard.
 
 ## Seguridad — datos separados por rol
 
-| Dato | Usuario | Terapeuta | Admin |
-|------|---------|-----------|-------|
-| `biomagnetic_results_user` (view) | ✅ propios | ✅ | ✅ |
-| `biomagnetic_results_therapist` (view) | ❌ | ✅ | ✅ |
-| `biomagnetic_therapist_extensions` | ❌ | ✅ | ✅ escribe |
-| `knowledge.kb_biomagnetic_pairs` | ❌ | ✅ lectura | ✅ |
+| Dato                                   | Usuario    | Terapeuta  | Admin      |
+| -------------------------------------- | ---------- | ---------- | ---------- |
+| `biomagnetic_results_user` (view)      | ✅ propios | ✅         | ✅         |
+| `biomagnetic_results_therapist` (view) | ❌         | ✅         | ✅         |
+| `biomagnetic_therapist_extensions`     | ❌         | ✅         | ✅ escribe |
+| `knowledge.kb_biomagnetic_pairs`       | ❌         | ✅ lectura | ✅         |
 
 ## Auth automático al registrarse
 
@@ -123,11 +123,13 @@ El trigger `on_auth_user_created` crea automáticamente:
 ## Tablas principales
 
 ### Core
+
 - `profiles`, `user_roles`
 - `subscription_plans`, `user_subscriptions`, `usage_quotas`
 - `feature_flags`, `user_feature_overrides`
 
 ### Knowledge — Biomagnetismo
+
 - `knowledge.kb_import_batches`
 - `knowledge.kb_symptoms`
 - `knowledge.kb_wellness_patterns`
@@ -136,29 +138,32 @@ El trigger `on_auth_user_created` crea automáticamente:
 - `knowledge.kb_user_recommendations`
 
 ### Knowledge — Ayurveda
+
 - `knowledge.kb_doshas`, `kb_dosha_questions`, `kb_dosha_states`
 - `knowledge.kb_ayurveda_foods`, `kb_ayurveda_habits`
 - `knowledge.kb_ayurveda_recommendation_rules`
 
 ### Evaluaciones
+
 - `biomagnetic_questionnaires`, `biomagnetic_questions`
 - `biomagnetic_evaluations`, `biomagnetic_responses`, `biomagnetic_results`
 - `biomagnetic_therapist_extensions`
 - `ayurveda_evaluations`, `ayurveda_responses`, `ayurveda_results`
 
 ### Sistema
+
 - `weekly_messages`, `user_wellness_timeline`
 - `admin.audit_logs`
 
 ## Funciones útiles
 
-| Función | Uso |
-|---------|-----|
-| `public.is_admin_or_therapist()` | RLS helper |
-| `public.is_psicorei_admin()` | RLS helper |
-| `public.consume_quota(...)` | Consumir cuota de evaluación |
-| `admin.log_audit(...)` | Registrar acción admin |
-| `public.assign_default_subscription(uuid)` | Asignar plan free |
+| Función                                    | Uso                          |
+| ------------------------------------------ | ---------------------------- |
+| `public.is_admin_or_therapist()`           | RLS helper                   |
+| `public.is_psicorei_admin()`               | RLS helper                   |
+| `public.consume_quota(...)`                | Consumir cuota de evaluación |
+| `admin.log_audit(...)`                     | Registrar acción admin       |
+| `public.assign_default_subscription(uuid)` | Asignar plan free            |
 
 ## Storage
 

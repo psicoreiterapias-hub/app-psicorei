@@ -1,0 +1,120 @@
+{
+  "light": {
+    "background": {
+      "default": "{neutral.50}",
+      "subtle": "{neutral.100}"
+    },
+    "surface": {
+      "default": "{surface.default}",
+      "elevated": "{surface.default}"
+    },
+    "border": {
+      "default": "{neutral.200}",
+      "strong": "{neutral.300}"
+    },
+    "text": {
+      "primary": "{neutral.800}",
+      "secondary": "{neutral.600}",
+      "muted": "{neutral.500}",
+      "disabled": "{neutral.400}",
+      "inverse": "#FFFFFF"
+    },
+    "action": {
+      "primary": "{primary.300}",
+      "primaryHover": "{primary.400}",
+      "primaryPressed": "{primary.500}",
+      "secondary": "{secondary.500}",
+      "secondaryHover": "{secondary.400}"
+    },
+    "feedback": {
+      "success": "{success.500}",
+      "successBg": "{success.50}",
+      "successText": "{success.700}",
+      "warning": "{warning.500}",
+      "warningBg": "{warning.50}",
+      "warningText": "{warning.700}",
+      "error": "{error.500}",
+      "errorBg": "{error.50}",
+      "errorText": "{error.700}",
+      "info": "{info.500}",
+      "infoBg": "{info.50}",
+      "infoText": "{info.700}"
+    },
+    "focus": {
+      "ring": "{primary.300}"
+    },
+    "audience": {
+      "patient": {
+        "actionPrimary": "{primary.300}",
+        "actionSubtle": "{primary.50}"
+      },
+      "therapist": {
+        "actionPrimary": "{primary.300}",
+        "accentClinical": "{pro.500}"
+      },
+      "admin": {
+        "actionPrimary": "{neutral.800}",
+        "accentClinical": "{pro.500}"
+      }
+    }
+  },
+  "dark": {
+    "background": {
+      "default": "#1A1D21",
+      "subtle": "#242830"
+    },
+    "surface": {
+      "default": "#242830",
+      "elevated": "#2C3038"
+    },
+    "border": {
+      "default": "#3A3F47",
+      "strong": "#4A5059"
+    },
+    "text": {
+      "primary": "#E8EAED",
+      "secondary": "#B8BCC2",
+      "muted": "#969188",
+      "disabled": "#756F68",
+      "inverse": "#1E242C"
+    },
+    "action": {
+      "primary": "#5DB8A4",
+      "primaryHover": "#73C5B4",
+      "primaryPressed": "#48A994",
+      "secondary": "#9A6BC7",
+      "secondaryHover": "#B892DB"
+    },
+    "feedback": {
+      "success": "#4FAF8A",
+      "successBg": "#1A2E26",
+      "successText": "#7FD4AE",
+      "warning": "#E5A853",
+      "warningBg": "#2E2418",
+      "warningText": "#F0C078",
+      "error": "#D97979",
+      "errorBg": "#2E1A1A",
+      "errorText": "#F0A0A0",
+      "info": "#6BA3C7",
+      "infoBg": "#1A2430",
+      "infoText": "#9BC4E0"
+    },
+    "focus": {
+      "ring": "#5DB8A4"
+    },
+    "audience": {
+      "patient": {
+        "actionPrimary": "#5DB8A4",
+        "actionSubtle": "#1A2E28"
+      },
+      "therapist": {
+        "actionPrimary": "#5DB8A4",
+        "accentClinical": "#7485D4"
+      },
+      "admin": {
+        "actionPrimary": "#E8EAED",
+        "accentClinical": "#7485D4"
+      }
+    }
+  }
+}

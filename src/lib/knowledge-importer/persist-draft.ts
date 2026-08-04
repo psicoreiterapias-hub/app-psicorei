@@ -1,37 +1,81 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+
 import type { KnowledgeExtraction } from "./schemas";
-import { normalizeLabel, uniqueSlug } from "./utils";
+import { draftSlug, normalizeLabel } from "./utils";
 
 type AdminClient = SupabaseClient;
+
+async function assertNoError(error: { message: string } | null, context: string) {
+  if (error) throw new Error(`${context}: ${error.message}`);
+}
 
 export async function clearBatchDraftData(
   supabase: AdminClient,
   batchId: string
 ): Promise<void> {
-  const kb = supabase.schema("knowledge");
-
-  const { data: patterns } = await kb
+  const { data: patterns, error: patternsError } = await supabase
     .from("kb_wellness_patterns")
     .select("id")
     .eq("batch_id", batchId);
 
+  await assertNoError(patternsError, "Error listando patrones del lote");
+
   const patternIds = patterns?.map((p) => p.id) ?? [];
 
+  const { data: symptoms, error: symptomsError } = await supabase
+    .from("kb_symptoms")
+    .select("id")
+    .eq("batch_id", batchId);
+
+  await assertNoError(symptomsError, "Error listando síntomas del lote");
+
+  const symptomIds = symptoms?.map((s) => s.id) ?? [];
+
+  if (symptomIds.length > 0) {
+    const { error } = await supabase
+      .from("kb_symptom_pattern_links")
+      .delete()
+      .in("symptom_id", symptomIds);
+    await assertNoError(error, "Error limpiando vínculos síntoma-patrón");
+  }
+
   if (patternIds.length > 0) {
-    await kb.from("kb_biomagnetic_pairs").delete().eq("batch_id", batchId);
-    await kb
+    const { error: pairsError } = await supabase
+      .from("kb_biomagnetic_pairs")
+      .delete()
+      .eq("batch_id", batchId);
+    await assertNoError(pairsError, "Error limpiando pares");
+
+    const { error: recLinksError } = await supabase
       .from("kb_pattern_recommendation_links")
       .delete()
       .in("pattern_id", patternIds);
-    await kb
+    await assertNoError(recLinksError, "Error limpiando vínculos recomendación");
+
+    const { error: symLinksError } = await supabase
       .from("kb_symptom_pattern_links")
       .delete()
       .in("pattern_id", patternIds);
+    await assertNoError(symLinksError, "Error limpiando vínculos patrón");
   }
 
-  await kb.from("kb_user_recommendations").delete().eq("batch_id", batchId);
-  await kb.from("kb_wellness_patterns").delete().eq("batch_id", batchId);
-  await kb.from("kb_symptoms").delete().eq("batch_id", batchId);
+  const { error: recsError } = await supabase
+    .from("kb_user_recommendations")
+    .delete()
+    .eq("batch_id", batchId);
+  await assertNoError(recsError, "Error limpiando recomendaciones");
+
+  const { error: patternsDeleteError } = await supabase
+    .from("kb_wellness_patterns")
+    .delete()
+    .eq("batch_id", batchId);
+  await assertNoError(patternsDeleteError, "Error limpiando patrones");
+
+  const { error: symptomsDeleteError } = await supabase
+    .from("kb_symptoms")
+    .delete()
+    .eq("batch_id", batchId);
+  await assertNoError(symptomsDeleteError, "Error limpiando síntomas");
 }
 
 export async function persistExtractionDraft(
@@ -43,14 +87,18 @@ export async function persistExtractionDraft(
   patternCount: number;
   pairCount: number;
 }> {
-  const kb = supabase.schema("knowledge");
   await clearBatchDraftData(supabase, batchId);
 
   const symptomIdByLabel = new Map<string, string>();
+  const dedupedSymptoms = dedupeByLabel(extraction.symptoms, (s) => s.label_user);
 
-  for (const symptom of extraction.symptoms) {
-    const slug = uniqueSlug(symptom.label_user, batchId);
-    const { data, error } = await kb
+  for (let i = 0; i < dedupedSymptoms.length; i++) {
+    const symptom = dedupedSymptoms[i];
+    const labelKey = normalizeLabel(symptom.label_user);
+    if (symptomIdByLabel.has(labelKey)) continue;
+
+    const slug = draftSlug(batchId, "sym", i + 1);
+    const { data, error } = await supabase
       .from("kb_symptoms")
       .insert({
         slug,
@@ -70,9 +118,10 @@ export async function persistExtractionDraft(
 
   let pairCount = 0;
 
-  for (const pattern of extraction.patterns) {
-    const slug = uniqueSlug(pattern.internal_reference, batchId);
-    const { data: patternRow, error: patternError } = await kb
+  for (let i = 0; i < extraction.patterns.length; i++) {
+    const pattern = extraction.patterns[i];
+    const slug = draftSlug(batchId, "pat", i + 1);
+    const { data: patternRow, error: patternError } = await supabase
       .from("kb_wellness_patterns")
       .insert({
         slug,
@@ -95,15 +144,20 @@ export async function persistExtractionDraft(
       const symptomId = symptomIdByLabel.get(normalizeLabel(label));
       if (!symptomId) continue;
 
-      await kb.from("kb_symptom_pattern_links").insert({
-        symptom_id: symptomId,
-        pattern_id: patternRow.id,
-        match_weight: 1,
-      });
+      const { error: linkError } = await supabase
+        .from("kb_symptom_pattern_links")
+        .insert({
+          symptom_id: symptomId,
+          pattern_id: patternRow.id,
+          match_weight: 1,
+        });
+      if (linkError) {
+        throw new Error(`Error vinculando síntoma: ${linkError.message}`);
+      }
     }
 
     for (const pair of pattern.biomagnetic_pairs ?? []) {
-      const { error: pairError } = await kb.from("kb_biomagnetic_pairs").insert({
+      const { error: pairError } = await supabase.from("kb_biomagnetic_pairs").insert({
         pattern_id: patternRow.id,
         pair_code: pair.pair_code,
         point_a: pair.point_a,
@@ -121,7 +175,7 @@ export async function persistExtractionDraft(
     }
 
     for (const rec of pattern.user_recommendations ?? []) {
-      const { data: recRow, error: recError } = await kb
+      const { data: recRow, error: recError } = await supabase
         .from("kb_user_recommendations")
         .insert({
           type: rec.type,
@@ -138,16 +192,33 @@ export async function persistExtractionDraft(
         throw new Error(`Error guardando recomendación: ${recError.message}`);
       }
 
-      await kb.from("kb_pattern_recommendation_links").insert({
-        pattern_id: patternRow.id,
-        recommendation_id: recRow.id,
-      });
+      const { error: recLinkError } = await supabase
+        .from("kb_pattern_recommendation_links")
+        .insert({
+          pattern_id: patternRow.id,
+          recommendation_id: recRow.id,
+        });
+      if (recLinkError) {
+        throw new Error(`Error vinculando recomendación: ${recLinkError.message}`);
+      }
     }
   }
 
   return {
-    symptomCount: extraction.symptoms.length,
+    symptomCount: dedupedSymptoms.length,
     patternCount: extraction.patterns.length,
     pairCount,
   };
+}
+
+function dedupeByLabel<T>(items: T[], getLabel: (item: T) => string): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const item of items) {
+    const key = normalizeLabel(getLabel(item));
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
 }

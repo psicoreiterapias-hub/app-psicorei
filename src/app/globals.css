@@ -1,24 +1,176 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap");
 @import "tailwindcss";
+@import "../design-system/tokens/generated/variables.css";
+@import "../design-system/tokens/generated/tailwind-theme.css";
 
+@layer base {
+  body {
+    background: var(--ps-semantic-background-default);
+    color: var(--ps-semantic-text-primary);
+    font-family: var(--ps-font-sans);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  .ps-density-comfortable {
+    --ps-density-factor: var(--ps-density-comfortable);
+  }
+
+  .ps-density-default {
+    --ps-density-factor: var(--ps-density-default);
+  }
+
+  .ps-density-compact {
+    --ps-density-factor: var(--ps-density-compact);
+  }
+
+  .ps-contrast-high {
+    filter: contrast(1.12);
+  }
+
+  .ps-motion-reduced *,
+  .ps-motion-reduced *::before,
+  .ps-motion-reduced *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .ps-shimmer {
+    background-image: linear-gradient(
+      90deg,
+      var(--ps-semantic-background-subtle) 0%,
+      color-mix(in srgb, var(--ps-semantic-background-subtle) 70%, white) 50%,
+      var(--ps-semantic-background-subtle) 100%
+    );
+    background-size: 200% 100%;
+    animation: ps-shimmer 1.6s ease-in-out infinite;
+  }
+
+  @keyframes ps-shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  .ps-page-transition {
+    animation-duration: var(--ps-motion-duration-normal);
+    animation-timing-function: var(--ps-motion-ease-enter);
+    animation-fill-mode: both;
+  }
+
+  .ps-page-transition--fade {
+    animation-name: ps-fade-in;
+  }
+
+  .ps-page-transition--push,
+  .ps-page-transition--slide {
+    animation-name: ps-slide-up-soft;
+  }
+
+  .ps-page-transition--back {
+    animation-name: ps-slide-in-left-soft;
+  }
+
+  .ps-page-transition--modal {
+    animation-name: ps-scale-in-soft;
+  }
+
+  .ps-page-transition--bottom-sheet {
+    animation-name: ps-slide-up-sheet;
+  }
+
+  .ps-overlay-transition {
+    animation: ps-fade-in var(--ps-motion-duration-normal) var(--ps-motion-ease-enter)
+      both;
+  }
+
+  @keyframes ps-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes ps-slide-up-soft {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ps-slide-in-left-soft {
+    from {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes ps-scale-in-soft {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes ps-slide-up-sheet {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ps-page-transition,
+    .ps-overlay-transition,
+    .ps-shimmer {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/* Legacy eval vars — map to tokens during migration */
 :root {
-  --background: #faf9f7;
-  --foreground: #1a1a1a;
-  --primary: #2d6a4f;
-  --primary-hover: #1b4332;
-  --border: #e5e2dd;
-  --muted: #6b7280;
-  --card: #ffffff;
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, sans-serif;
-}
-
-input,
-textarea,
-select,
-button {
-  font: inherit;
+  --background: var(--ps-semantic-background-default);
+  --foreground: var(--ps-semantic-text-primary);
+  --primary: var(--ps-semantic-action-primary);
+  --primary-hover: var(--ps-semantic-action-primaryHover);
+  --border: var(--ps-semantic-border-default);
+  --muted: var(--ps-semantic-text-muted);
+  --card: var(--ps-semantic-surface-default);
+  --chip-border: var(--ps-semantic-border-default);
+  --chip-border-hover: var(--ps-semantic-border-strong);
+  --chip-selected: var(--ps-color-primary-50);
 }

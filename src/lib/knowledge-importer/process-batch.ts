@@ -1,8 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+
 import { createAdminClient } from "@/lib/supabase/admin";
+
+import { extractKnowledge } from "./extract-knowledge";
 import { extractTextFromPdf } from "./extract-pdf";
-import { extractKnowledgeWithAi } from "./extract-ai";
+import { getImportBatch, insertAuditLog, updateImportBatch } from "./kb-import-db";
 import { persistExtractionDraft } from "./persist-draft";
+import { publishKnowledgeBatch } from "./publish-batch";
 
 export async function processImportBatch(
   batchId: string,
@@ -14,31 +18,40 @@ export async function processImportBatch(
   model: string;
 }> {
   const supabase = createAdminClient();
-  const kb = supabase.schema("knowledge");
 
-  const { data: batch, error: batchError } = await kb
-    .from("kb_import_batches")
-    .select("*")
-    .eq("id", batchId)
-    .single();
+  const batch = await getImportBatch(supabase, batchId);
 
-  if (batchError || !batch) {
+  if (!batch) {
     throw new Error("Lote de importación no encontrado");
   }
 
-  if (batch.status !== "uploaded" && batch.status !== "review") {
-    throw new Error(`El lote no puede procesarse en estado: ${batch.status}`);
+  const status = batch.status as string;
+  const updatedAt = batch.updated_at as string | undefined;
+  const isStaleProcessing =
+    status === "processing" &&
+    updatedAt &&
+    Date.now() - new Date(updatedAt).getTime() > 2 * 60 * 1000;
+
+  if (status === "processing" && !isStaleProcessing) {
+    throw new Error(
+      "Este lote ya se está procesando. Espera un minuto y recarga la página."
+    );
   }
 
-  await kb
-    .from("kb_import_batches")
-    .update({ status: "processing", error_message: null })
-    .eq("id", batchId);
+  if (status !== "uploaded" && status !== "review" && !isStaleProcessing) {
+    throw new Error(`El lote no puede procesarse en estado: ${status}`);
+  }
+
+  await updateImportBatch(supabase, batchId, {
+    status: "processing",
+    error_message: null,
+  });
 
   try {
+    const storagePath = batch.source_storage_path as string;
     const { data: fileData, error: downloadError } = await supabase.storage
       .from("knowledge-imports")
-      .download(batch.source_storage_path);
+      .download(storagePath);
 
     if (downloadError || !fileData) {
       throw new Error(`No se pudo descargar el PDF: ${downloadError?.message}`);
@@ -51,38 +64,46 @@ export async function processImportBatch(
       throw new Error("El PDF no contiene texto extraíble");
     }
 
-    const { extraction, model } = await extractKnowledgeWithAi(text);
+    const { extraction, model } = await extractKnowledge(text);
 
     const stats = await persistExtractionDraft(supabase, batchId, extraction);
 
-    await kb
-      .from("kb_import_batches")
-      .update({
-        status: "review",
-        extracted_raw: {
-          ...extraction,
-          meta: { page_count: pageCount, text_length: text.length },
+    // Guardar resumen liviano — el JSON completo en tablas KB (evita timeout/payload huge)
+    await updateImportBatch(supabase, batchId, {
+      status: "review",
+      extracted_raw: {
+        meta: {
+          page_count: pageCount,
+          text_length: text.length,
+          pattern_count: stats.patternCount,
+          symptom_count: stats.symptomCount,
+          pair_count: stats.pairCount,
         },
-        extraction_model: model,
-        error_message: null,
-      })
-      .eq("id", batchId);
+        extraction_notes: extraction.extraction_notes ?? null,
+      },
+      extraction_model: model,
+      error_message: null,
+    });
 
-    await supabase.schema("admin").from("audit_logs").insert({
-      actor_id: actorId,
+    await insertAuditLog(supabase, {
+      actorId,
       action: "knowledge_import_processed",
-      entity_type: "kb_import_batch",
-      entity_id: batchId,
+      entityType: "kb_import_batch",
+      entityId: batchId,
       payload: stats,
     });
 
     return { ...stats, model };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Error desconocido";
-    await kb
-      .from("kb_import_batches")
-      .update({ status: "uploaded", error_message: message })
-      .eq("id", batchId);
+    try {
+      await updateImportBatch(supabase, batchId, {
+        status: "uploaded",
+        error_message: message,
+      });
+    } catch (resetErr) {
+      console.error("[process-batch] no se pudo resetear estado:", resetErr);
+    }
     throw err;
   }
 }
@@ -92,20 +113,13 @@ export async function publishImportBatch(
   batchId: string,
   reviewerId: string
 ): Promise<void> {
-  const { error } = await supabase.schema("knowledge").rpc("publish_batch", {
-    p_batch_id: batchId,
-    p_reviewer_id: reviewerId,
-  });
+  await publishKnowledgeBatch(supabase, batchId, reviewerId);
 
-  if (error) {
-    throw new Error(`Error al publicar: ${error.message}`);
-  }
-
-  await supabase.schema("admin").from("audit_logs").insert({
-    actor_id: reviewerId,
+  await insertAuditLog(supabase, {
+    actorId: reviewerId,
     action: "knowledge_batch_published",
-    entity_type: "kb_import_batch",
-    entity_id: batchId,
+    entityType: "kb_import_batch",
+    entityId: batchId,
     payload: {},
   });
 }
@@ -116,24 +130,17 @@ export async function rejectImportBatch(
   reviewerId: string,
   notes?: string
 ): Promise<void> {
-  const kb = supabase.schema("knowledge");
+  await updateImportBatch(supabase, batchId, {
+    status: "rejected",
+    reviewed_by: reviewerId,
+    notes: notes ?? undefined,
+  });
 
-  const { error } = await kb
-    .from("kb_import_batches")
-    .update({
-      status: "rejected",
-      reviewed_by: reviewerId,
-      notes: notes ?? null,
-    })
-    .eq("id", batchId);
-
-  if (error) throw new Error(error.message);
-
-  await supabase.schema("admin").from("audit_logs").insert({
-    actor_id: reviewerId,
+  await insertAuditLog(supabase, {
+    actorId: reviewerId,
     action: "knowledge_batch_rejected",
-    entity_type: "kb_import_batch",
-    entity_id: batchId,
+    entityType: "kb_import_batch",
+    entityId: batchId,
     payload: { notes },
   });
 }

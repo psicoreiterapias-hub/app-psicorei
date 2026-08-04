@@ -1,5 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server";
+
 import { requireAdmin } from "@/lib/auth/require-admin";
+import {
+  createImportBatch,
+  insertAuditLog,
+  listImportBatches,
+} from "@/lib/knowledge-importer/kb-import-db";
+import { recoverAllStuckProcessingBatches } from "@/lib/knowledge-importer/recover-batch";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -15,8 +22,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Archivo PDF requerido" }, { status: 400 });
   }
 
-  if (file.type !== "application/pdf") {
-    return NextResponse.json({ error: "Solo se permiten archivos PDF" }, { status: 400 });
+  if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+    return NextResponse.json(
+      { error: "Solo se permiten archivos PDF" },
+      { status: 400 }
+    );
   }
 
   const admin = createAdminClient();
@@ -38,32 +48,27 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { data: batch, error: batchError } = await admin
-    .schema("knowledge")
-    .from("kb_import_batches")
-    .insert({
+  try {
+    const batch = await createImportBatch(admin, {
       id: batchId,
-      source_filename: file.name,
-      source_storage_path: storagePath,
-      status: "uploaded",
-      imported_by: auth.user.id,
-    })
-    .select("id, source_filename, status, created_at")
-    .single();
+      sourceFilename: file.name,
+      sourceStoragePath: storagePath,
+      importedBy: auth.user.id,
+    });
 
-  if (batchError) {
-    return NextResponse.json({ error: batchError.message }, { status: 500 });
+    await insertAuditLog(admin, {
+      actorId: auth.user.id,
+      action: "knowledge_pdf_uploaded",
+      entityType: "kb_import_batch",
+      entityId: batchId,
+      payload: { filename: file.name },
+    });
+
+    return NextResponse.json({ data: batch }, { status: 201 });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Error guardando importación";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-
-  await admin.schema("admin").from("audit_logs").insert({
-    actor_id: auth.user.id,
-    action: "knowledge_pdf_uploaded",
-    entity_type: "kb_import_batch",
-    entity_id: batchId,
-    payload: { filename: file.name },
-  });
-
-  return NextResponse.json({ data: batch }, { status: 201 });
 }
 
 export async function GET() {
@@ -71,17 +76,13 @@ export async function GET() {
   if ("error" in auth) return auth.error;
 
   const admin = createAdminClient();
-  const { data, error } = await admin
-    .schema("knowledge")
-    .from("kb_import_batches")
-    .select(
-      "id, source_filename, status, extraction_model, error_message, published_at, created_at, updated_at"
-    )
-    .order("created_at", { ascending: false });
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  try {
+    await recoverAllStuckProcessingBatches(admin);
+    const data = await listImportBatches(admin);
+    return NextResponse.json({ data });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Error listando importaciones";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-
-  return NextResponse.json({ data });
 }

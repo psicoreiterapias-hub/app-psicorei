@@ -1,8 +1,6 @@
 import OpenAI from "openai";
-import {
-  KnowledgeExtractionSchema,
-  type KnowledgeExtraction,
-} from "./schemas";
+
+import { type KnowledgeExtraction, KnowledgeExtractionSchema } from "./schemas";
 import { chunkText } from "./utils";
 
 const SYSTEM_PROMPT = `Eres un extractor de conocimiento para Psicorei, un sistema de bienestar basado en biomagnetismo.
@@ -118,25 +116,39 @@ export async function extractKnowledgeWithAi(
 
   for (let i = 0; i < chunks.length; i++) {
     const chunk = chunks[i];
-    const completion = await openai.chat.completions.create({
-      model,
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        {
-          role: "user",
-          content: `Fragmento ${i + 1}/${chunks.length} del manual:\n\n${chunk}`,
+    let completion;
+    try {
+      completion = await openai.chat.completions.create({
+        model,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          {
+            role: "user",
+            content: `Fragmento ${i + 1}/${chunks.length} del manual:\n\n${chunk}`,
+          },
+        ],
+        response_format: {
+          type: "json_schema",
+          json_schema: {
+            name: "knowledge_extraction",
+            strict: false,
+            schema: JSON_SCHEMA,
+          },
         },
-      ],
-      response_format: {
-        type: "json_schema",
-        json_schema: {
-          name: "knowledge_extraction",
-          strict: false,
-          schema: JSON_SCHEMA,
-        },
-      },
-      temperature: 0.1,
-    });
+        temperature: 0.1,
+      });
+    } catch (err) {
+      const status = (err as { status?: number }).status;
+      if (status === 429) {
+        throw new Error(
+          "Cuota de OpenAI agotada. Revisa facturación en platform.openai.com (Settings → Billing) y agrega créditos o un método de pago."
+        );
+      }
+      if (status === 401) {
+        throw new Error("OPENAI_API_KEY inválida o revocada.");
+      }
+      throw err;
+    }
 
     const content = completion.choices[0]?.message?.content;
     if (!content) {

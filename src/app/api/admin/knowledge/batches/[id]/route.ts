@@ -1,13 +1,17 @@
 import { NextResponse } from "next/server";
+
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getImportBatch } from "@/lib/knowledge-importer/kb-import-db";
 import {
   publishImportBatch,
   rejectImportBatch,
 } from "@/lib/knowledge-importer/process-batch";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-type RouteContext = { params: Promise<{ id: string }> };
+interface RouteContext {
+  params: Promise<{ id: string }>;
+}
 
 export async function GET(_request: Request, context: RouteContext) {
   const auth = await requireAdmin();
@@ -15,25 +19,20 @@ export async function GET(_request: Request, context: RouteContext) {
 
   const { id } = await context.params;
   const admin = createAdminClient();
-  const kb = admin.schema("knowledge");
 
-  const { data: batch, error: batchError } = await kb
-    .from("kb_import_batches")
-    .select("*")
-    .eq("id", id)
-    .single();
+  const batch = await getImportBatch(admin, id);
 
-  if (batchError || !batch) {
+  if (!batch) {
     return NextResponse.json({ error: "Lote no encontrado" }, { status: 404 });
   }
 
-  const { data: symptoms } = await kb
+  const { data: symptoms } = await admin
     .from("kb_symptoms")
     .select("*")
     .eq("batch_id", id)
     .order("label_user");
 
-  const { data: patterns } = await kb
+  const { data: patterns } = await admin
     .from("kb_wellness_patterns")
     .select("*")
     .eq("batch_id", id)
@@ -42,7 +41,7 @@ export async function GET(_request: Request, context: RouteContext) {
   const patternIds = patterns?.map((p) => p.id) ?? [];
 
   const { data: pairs } = patternIds.length
-    ? await kb
+    ? await admin
         .from("kb_biomagnetic_pairs")
         .select("*")
         .in("pattern_id", patternIds)
@@ -50,13 +49,13 @@ export async function GET(_request: Request, context: RouteContext) {
     : { data: [] };
 
   const { data: links } = patternIds.length
-    ? await kb
+    ? await admin
         .from("kb_symptom_pattern_links")
         .select("symptom_id, pattern_id, match_weight")
         .in("pattern_id", patternIds)
     : { data: [] };
 
-  const { data: recommendations } = await kb
+  const { data: recommendations } = await admin
     .from("kb_user_recommendations")
     .select("*")
     .eq("batch_id", id);

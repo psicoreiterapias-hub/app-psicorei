@@ -1,27 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 
-type Pattern = {
+interface Pattern {
   id: string;
   internal_reference: string | null;
   wellness_area: string;
   user_description: string;
   priority_weight: number;
   therapist_notes: string | null;
-};
+}
 
-type Symptom = {
+interface Symptom {
   id: string;
   label_user: string;
   label_internal: string | null;
   category: string | null;
   aliases: string[];
-};
+}
 
-type Pair = {
+interface Pair {
   id: string;
   pattern_id: string;
   pair_code: string | null;
@@ -30,9 +30,9 @@ type Pair = {
   duration_minutes: number | null;
   observations: string | null;
   therapist_recommendations: string | null;
-};
+}
 
-type BatchDetail = {
+interface BatchDetail {
   batch: {
     id: string;
     source_filename: string;
@@ -42,7 +42,7 @@ type BatchDetail = {
   symptoms: Symptom[];
   patterns: Pattern[];
   pairs: Pair[];
-};
+}
 
 export function BatchReviewPanel({ batchId }: { batchId: string }) {
   const router = useRouter();
@@ -154,8 +154,8 @@ export function BatchReviewPanel({ batchId }: { batchId: string }) {
           </Link>
           <h1 className="text-2xl font-semibold mt-2">{batch.source_filename}</h1>
           <p className="text-sm text-[var(--muted)] mt-1">
-            {symptoms.length} síntomas · {patterns.length} patrones ·{" "}
-            {pairs.length} pares biomagnéticos
+            {symptoms.length} síntomas · {patterns.length} patrones · {pairs.length}{" "}
+            pares biomagnéticos
             {batch.extraction_model && ` · Modelo: ${batch.extraction_model}`}
           </p>
         </div>
@@ -215,9 +215,7 @@ export function BatchReviewPanel({ batchId }: { batchId: string }) {
               >
                 <button
                   type="button"
-                  onClick={() =>
-                    setExpandedPattern(isOpen ? null : pattern.id)
-                  }
+                  onClick={() => setExpandedPattern(isOpen ? null : pattern.id)}
                   className="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 flex justify-between items-center"
                 >
                   <span className="font-medium text-sm">
@@ -317,9 +315,7 @@ function PatternEditor({
       </label>
       <input
         value={local.internal_reference ?? ""}
-        onChange={(e) =>
-          setLocal({ ...local, internal_reference: e.target.value })
-        }
+        onChange={(e) => setLocal({ ...local, internal_reference: e.target.value })}
         className="w-full border border-[var(--border)] rounded px-2 py-1.5 text-sm"
       />
       <label className="block text-xs font-medium text-[var(--muted)]">
@@ -335,9 +331,7 @@ function PatternEditor({
       </label>
       <textarea
         value={local.user_description}
-        onChange={(e) =>
-          setLocal({ ...local, user_description: e.target.value })
-        }
+        onChange={(e) => setLocal({ ...local, user_description: e.target.value })}
         rows={2}
         className="w-full border border-[var(--border)] rounded px-2 py-1.5 text-sm"
       />
@@ -346,9 +340,7 @@ function PatternEditor({
       </label>
       <textarea
         value={local.therapist_notes ?? ""}
-        onChange={(e) =>
-          setLocal({ ...local, therapist_notes: e.target.value })
-        }
+        onChange={(e) => setLocal({ ...local, therapist_notes: e.target.value })}
         rows={2}
         className="w-full border border-[var(--border)] rounded px-2 py-1.5 text-sm"
       />

@@ -5,14 +5,19 @@ const slugOptions = {
   strict: true,
   locale: "es",
 };
-
 export function toSlug(text: string, suffix?: string): string {
   const base = slugify(text.slice(0, 80), slugOptions) || "item";
   return suffix ? `${base}-${suffix}` : base;
 }
 
-export function uniqueSlug(text: string, batchId: string): string {
-  return toSlug(text, batchId.slice(0, 8));
+/** Deterministic slug for draft imports — avoids global UNIQUE collisions. */
+export function draftSlug(
+  batchId: string,
+  entity: "sym" | "pat",
+  index: number
+): string {
+  const prefix = batchId.replace(/-/g, "").slice(0, 12);
+  return `kb-${prefix}-${entity}-${String(index).padStart(5, "0")}`;
 }
 
 export function normalizeLabel(text: string): string {

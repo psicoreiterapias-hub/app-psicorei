@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+
 import { KnowledgeImportPanel } from "@/components/admin/knowledge-import-panel";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function KnowledgeAdminPage() {
   const supabase = await createClient();
@@ -28,9 +29,9 @@ export default async function KnowledgeAdminPage() {
     <div>
       <h1 className="text-2xl font-semibold mb-2">Knowledge Importer</h1>
       <p className="text-[var(--muted)] mb-8 text-sm max-w-2xl">
-        Sube el manual biomagnético en PDF. La IA extraerá síntomas, patrones,
-        pares biomagnéticos y recomendaciones. Revisa y aprueba antes de publicar
-        en la Base de Conocimiento oficial.
+        Sube el manual biomagnético en PDF. La IA extraerá síntomas, patrones, pares
+        biomagnéticos y recomendaciones. Revisa y aprueba antes de publicar en la Base
+        de Conocimiento oficial.
       </p>
       <KnowledgeImportPanel />
     </div>

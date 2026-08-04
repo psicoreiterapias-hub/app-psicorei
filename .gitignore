@@ -22,3 +22,12 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Quality / build artifacts
+coverage/
+storybook-static/
+*.tsbuildinfo
+
+# Local import scratch files
+tmp-*.txt
+tmp-*.json

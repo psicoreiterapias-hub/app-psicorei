@@ -1,0 +1,25 @@
+{
+  "columns": {
+    "mobile": 4,
+    "tablet": 8,
+    "desktop": 12
+  },
+  "margin": {
+    "mobile": "16px",
+    "tablet": "24px",
+    "desktop": "32px"
+  },
+  "gutter": {
+    "mobile": "16px",
+    "tablet": "20px",
+    "desktop": "24px"
+  },
+  "container": {
+    "xs": "480px",
+    "sm": "640px",
+    "md": "768px",
+    "lg": "1024px",
+    "xl": "1280px",
+    "2xl": "1440px"
+  }
+}

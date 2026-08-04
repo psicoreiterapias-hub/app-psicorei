@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+storybook-static
+coverage
+src/design-system/tokens/generated
+package-lock.json
+*.min.js
+*.min.css
