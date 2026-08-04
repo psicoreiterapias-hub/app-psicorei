@@ -1,10 +1,14 @@
-import { EvaluationWizard } from "@/components/evaluation/evaluation-wizard";
+import { redirect } from "next/navigation";
+
+import { BIOMagnetic_EVAL_ROUTES } from "@/config/routes";
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function EvaluacionWizardPage({ params }: PageProps) {
+export default async function LegacyEvaluacionWizardRedirectPage({
+  params,
+}: PageProps) {
   const { id } = await params;
-  return <EvaluationWizard evaluationId={id} />;
+  redirect(BIOMagnetic_EVAL_ROUTES.wizard(id));
 }

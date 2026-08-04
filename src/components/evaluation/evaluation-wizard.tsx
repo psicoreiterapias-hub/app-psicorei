@@ -1,7 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { BIOMagnetic_EVAL_ROUTES } from "@/config/routes";
+import { Text, WizardFooter, WizardProgress } from "@/design-system";
 
 import type {
   ActiveQuestionnaire,
@@ -51,6 +55,7 @@ function saveGateState(evaluationId: string, slug: string, value: boolean): void
 
 export function EvaluationWizard({ evaluationId }: { evaluationId: string }) {
   const router = useRouter();
+  const t = useTranslations("evaluation.wizard");
   const [data, setData] = useState<EvaluationDetail | null>(null);
   const [step, setStep] = useState(0);
   const [responses, setResponses] = useState<Record<string, QuestionResponseValue>>({});
@@ -130,9 +135,6 @@ export function EvaluationWizard({ evaluationId }: { evaluationId: string }) {
     }
     return n;
   }, [sections, responses]);
-
-  const progress =
-    sections.length > 0 ? Math.round(((step + 1) / sections.length) * 100) : 0;
 
   async function flushSave(
     batch: {
@@ -258,52 +260,47 @@ export function EvaluationWizard({ evaluationId }: { evaluationId: string }) {
       setMessage(json.error ?? "Error al completar");
       return;
     }
-    router.push(`/evaluacion/${evaluationId}/resultado`);
+    router.push(BIOMagnetic_EVAL_ROUTES.result(evaluationId));
     router.refresh();
   }
 
   if (!data) {
     return (
-      <div className="flex min-h-[40vh] items-center justify-center text-[var(--muted)]">
-        Cargando evaluación…
+      <div className="flex min-h-[40vh] items-center justify-center">
+        <Text variant="body" color="muted">
+          {t("loading")}
+        </Text>
       </div>
     );
   }
 
   if (data.evaluation.status === "completed") {
-    router.replace(`/evaluacion/${evaluationId}/resultado`);
+    router.replace(BIOMagnetic_EVAL_ROUTES.result(evaluationId));
     return null;
   }
 
   if (!questionnaire || sections.length === 0) {
     return (
-      <div className="mx-auto max-w-lg rounded-xl border border-[var(--border)] bg-[var(--card)] p-8 text-center">
-        <p className="text-[var(--muted)]">
-          No hay cuestionario activo. Contacta al administrador.
-        </p>
+      <div className="mx-auto max-w-lg rounded-[var(--ps-radius-lg)] border border-[color:var(--ps-semantic-border-default)] bg-[color:var(--ps-semantic-surface-default)] p-[var(--ps-space-8)] text-center">
+        <Text variant="body" color="muted">
+          {t("noQuestionnaire")}
+        </Text>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <div className="mb-10">
-        <div className="mb-3 flex items-center justify-between text-sm text-[var(--muted)]">
-          <span>
-            Paso {step + 1} de {sections.length}
-          </span>
-          <span>{saving ? "Guardando…" : "Guardado automático"}</span>
-        </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
-          <div
-            className="h-full rounded-full bg-[var(--primary)] transition-all duration-300"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-        <p className="mt-2 text-xs text-[var(--muted)]">
-          {totalSelected} señales seleccionadas en total
-        </p>
-      </div>
+    <div className="mx-auto max-w-4xl">
+      <WizardProgress
+        currentStep={step + 1}
+        totalSteps={sections.length}
+        statusLabel={t("stepLabel", { current: step + 1, total: sections.length })}
+        detailLabel={saving ? t("saving") : t("autosave")}
+        className="mb-[var(--ps-space-8)]"
+      />
+      <Text variant="helper" color="muted" className="mb-[var(--ps-space-6)]">
+        {t("signalsSelected", { count: totalSelected })}
+      </Text>
 
       {currentSection && (
         <SectionStep
@@ -317,36 +314,28 @@ export function EvaluationWizard({ evaluationId }: { evaluationId: string }) {
         />
       )}
 
-      {message && <p className="mt-6 text-center text-sm text-red-600">{message}</p>}
-
-      <div className="mt-10 flex gap-3">
-        <button
-          type="button"
-          disabled={step === 0}
-          onClick={() => setStep((s) => s - 1)}
-          className="rounded-full border border-[var(--border)] bg-[var(--card)] px-6 py-2.5 text-sm disabled:opacity-40"
+      {message ? (
+        <Text
+          variant="body-sm"
+          color="error"
+          className="mt-[var(--ps-space-6)] text-center"
         >
-          Anterior
-        </button>
-        {step < sections.length - 1 ? (
-          <button
-            type="button"
-            onClick={() => setStep((s) => s + 1)}
-            className="flex-1 rounded-full bg-[var(--primary)] px-6 py-2.5 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
-          >
-            Siguiente
-          </button>
-        ) : (
-          <button
-            type="button"
-            disabled={completing}
-            onClick={() => void handleComplete()}
-            className="flex-1 rounded-full bg-[var(--primary)] px-6 py-2.5 text-sm font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
-          >
-            {completing ? "Finalizando…" : "Finalizar evaluación"}
-          </button>
-        )}
-      </div>
+          {message}
+        </Text>
+      ) : null}
+
+      <WizardFooter
+        isFirstStep={step === 0}
+        isLastStep={step >= sections.length - 1}
+        completing={completing}
+        backLabel={t("back")}
+        nextLabel={t("next")}
+        completeLabel={t("complete")}
+        completingLabel={t("completing")}
+        onBack={() => setStep((s) => s - 1)}
+        onNext={() => setStep((s) => s + 1)}
+        onComplete={() => void handleComplete()}
+      />
     </div>
   );
 }

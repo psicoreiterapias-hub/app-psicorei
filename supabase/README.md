@@ -23,18 +23,29 @@ supabase/
 │   ├── 00013_seed_data.sql
 │   ├── 00014_security_therapist_split.sql
 │   ├── 00014_security_therapist_split.sql
-│   ├── 00015_storage.sql
-│   └── 00016_publish_batch.sql
+│   ├── 00025_questionnaire_plain_language.sql
+│   ├── 00026_ice_schema_enums.sql          # ICE: Internationalization & Compliance
+│   ├── 00027_ice_geography.sql
+│   ├── 00028_ice_locale_regional_formats.sql
+│   ├── 00029_ice_disclaimers_legal.sql
+│   ├── 00030_ice_consent_privacy.sql
+│   ├── 00031_ice_country_config_features.sql
+│   ├── 00032_ice_therapists.sql
+│   ├── 00033_ice_profiles_extension.sql
+│   ├── 00034_ice_evaluation_engine_versions.sql
+│   ├── 00035_ice_rls.sql
+│   └── 00036_ice_seed.sql
 └── seed.sql                 # Referencia (datos en 00013)
 ```
 
 ## Schemas
 
-| Schema      | Contenido                                                 |
-| ----------- | --------------------------------------------------------- |
-| `public`    | Perfiles, evaluaciones, suscripciones, resultados usuario |
-| `knowledge` | Base de conocimiento biomagnética y ayurvédica            |
-| `admin`     | Audit logs                                                |
+| Schema       | Contenido                                                 |
+| ------------ | --------------------------------------------------------- |
+| `public`     | Perfiles, evaluaciones, suscripciones, resultados usuario |
+| `compliance` | ICE: geografía, i18n, legal, consent, features, rollout   |
+| `knowledge`  | Base de conocimiento biomagnética y ayurvédica            |
+| `admin`      | Audit logs                                                |
 
 ## Roles (RBAC)
 

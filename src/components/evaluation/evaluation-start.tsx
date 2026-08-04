@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+
+import { BIOMagnetic_EVAL_ROUTES } from "@/config/routes";
+import { Button, Surface, Text } from "@/design-system";
 
 interface EvaluationRow {
   id: string;
@@ -13,6 +17,7 @@ interface EvaluationRow {
 
 export function EvaluationStartPage() {
   const router = useRouter();
+  const t = useTranslations("evaluation.start");
   const [evaluations, setEvaluations] = useState<EvaluationRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
@@ -32,7 +37,7 @@ export function EvaluationStartPage() {
     setError("");
     const inProgress = evaluations.find((e) => e.status === "in_progress");
     if (inProgress) {
-      router.push(`/evaluacion/${inProgress.id}`);
+      router.push(BIOMagnetic_EVAL_ROUTES.wizard(inProgress.id));
       return;
     }
 
@@ -40,65 +45,74 @@ export function EvaluationStartPage() {
     const json = await res.json();
     setStarting(false);
     if (!res.ok) {
-      setError(json.error ?? "No se pudo iniciar");
+      setError(json.error ?? t("error"));
       return;
     }
-    router.push(`/evaluacion/${json.data.evaluationId}`);
+    router.push(BIOMagnetic_EVAL_ROUTES.wizard(json.data.evaluationId));
   }
 
-  return (
-    <div className="mx-auto max-w-lg px-4 py-12">
-      <h1 className="eval-heading mb-2 text-3xl text-[var(--foreground)]">
-        Evaluación de bienestar
-      </h1>
-      <p className="mb-8 text-[var(--muted)]">
-        Marca las señales que reconozcas en ti. Lenguaje sencillo, sin términos médicos.
-        Tu progreso se guarda solo.
-      </p>
+  const hasInProgress = evaluations.some((e) => e.status === "in_progress");
 
-      <button
+  return (
+    <div className="flex flex-1 flex-col gap-[var(--ps-space-6)]">
+      <div className="space-y-[var(--ps-space-2)]">
+        <Text variant="title">{t("title")}</Text>
+        <Text variant="body" color="muted">
+          {t("subtitle")}
+        </Text>
+      </div>
+
+      <Button
         type="button"
         disabled={starting || loading}
+        loading={starting}
+        className="w-full"
         onClick={() => void startOrContinue()}
-        className="mb-8 w-full rounded-full bg-[var(--primary)] py-3.5 font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
       >
-        {starting
-          ? "Iniciando…"
-          : evaluations.some((e) => e.status === "in_progress")
-            ? "Continuar evaluación"
-            : "Comenzar evaluación"}
-      </button>
+        {hasInProgress ? t("continue") : t("begin")}
+      </Button>
 
-      {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
+      {error ? (
+        <Text variant="body-sm" color="error">
+          {error}
+        </Text>
+      ) : null}
 
-      {evaluations.length > 0 && (
-        <div>
-          <h2 className="mb-3 text-sm font-medium text-[var(--muted)]">
-            Historial reciente
-          </h2>
-          <ul className="space-y-2">
+      {evaluations.length > 0 ? (
+        <div className="space-y-[var(--ps-space-3)]">
+          <Text variant="overline" color="muted">
+            {t("recentHistory")}
+          </Text>
+          <ul className="space-y-[var(--ps-space-2)]">
             {evaluations.map((e) => (
               <li key={e.id}>
                 <Link
                   href={
                     e.status === "completed"
-                      ? `/evaluacion/${e.id}/resultado`
-                      : `/evaluacion/${e.id}`
+                      ? BIOMagnetic_EVAL_ROUTES.result(e.id)
+                      : BIOMagnetic_EVAL_ROUTES.wizard(e.id)
                   }
-                  className="block rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm hover:border-[var(--primary)]"
                 >
-                  <span className="font-medium">
-                    {e.status === "completed" ? "Completada" : "En progreso"}
-                  </span>
-                  <span className="ml-2 text-[var(--muted)]">
-                    {new Date(e.started_at).toLocaleDateString("es")}
-                  </span>
+                  <Surface
+                    elevation={1}
+                    padding="sm"
+                    className="transition-colors hover:border-[color:var(--ps-semantic-action-primary)]"
+                  >
+                    <Text variant="body-sm" className="font-medium">
+                      {e.status === "completed"
+                        ? t("statusCompleted")
+                        : t("statusInProgress")}
+                    </Text>
+                    <Text variant="helper" color="muted">
+                      {new Date(e.started_at).toLocaleDateString()}
+                    </Text>
+                  </Surface>
                 </Link>
               </li>
             ))}
           </ul>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

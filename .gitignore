@@ -28,6 +28,10 @@ coverage/
 storybook-static/
 *.tsbuildinfo
 
+# Vercel
+.vercel/
+
 # Local import scratch files
 tmp-*.txt
 tmp-*.json
+.vercel

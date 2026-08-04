@@ -1,0 +1,235 @@
+{
+  "common": {
+    "continue": "Continuar",
+    "back": "Atrás",
+    "save": "Guardar",
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "appName": "Psicorei"
+  },
+  "compliance": {
+    "disclaimer": {
+      "core": "Psicorei ofrece orientación de bienestar. No sustituye diagnóstico ni tratamiento médico. Ante síntomas persistentes, consulta a un profesional de salud.",
+      "dashboard": "Información orientativa de bienestar. No es consejo médico.",
+      "evaluationHub": "Las evaluaciones son orientativas y no constituyen diagnóstico médico.",
+      "registration": "Al continuar aceptas nuestros términos y políticas aplicables a tu país."
+    }
+  },
+  "landing": {
+    "eyebrow": "Bienestar integral",
+    "hero": {
+      "title": "Conoce tu bienestar con calma y claridad",
+      "subtitle": "Evaluaciones orientativas, recomendaciones de estilo de vida y un espacio personal para cuidarte.",
+      "ctaPrimary": "Crear cuenta",
+      "ctaSecondary": "Iniciar sesión"
+    },
+    "features": {
+      "1": {
+        "title": "Evaluación biomagnética",
+        "body": "Explora áreas de atención con un cuestionario guiado y lenguaje claro."
+      },
+      "2": {
+        "title": "Mi Plan personal",
+        "body": "Recibe sugerencias orientativas basadas en tus respuestas."
+      },
+      "3": {
+        "title": "Privacidad por diseño",
+        "body": "Consentimientos, regionalización y control de tus datos desde el primer día."
+      }
+    },
+    "footer": "Psicorei — orientación de bienestar, no diagnóstico médico.",
+    "footerAppLink": "Ir al app"
+  },
+  "auth": {
+    "register": {
+      "title": "Crea tu cuenta",
+      "subtitle": "Empieza tu recorrido de bienestar en pocos minutos.",
+      "fullName": "Nombre completo",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "submit": "Registrarme",
+      "hasAccount": "¿Ya tienes cuenta?",
+      "loginLink": "Inicia sesión"
+    }
+  },
+  "onboarding": {
+    "stepLabel": "Paso {current} de {total}",
+    "country": {
+      "title": "Tu país e idioma",
+      "hint": "Personalizamos formatos, moneda y avisos legales según tu ubicación.",
+      "countryLabel": "País de residencia",
+      "languageLabel": "Idioma preferido",
+      "detectedHint": "Detectamos tu idioma del navegador. Puedes cambiarlo."
+    },
+    "regional": {
+      "title": "Preferencias regionales",
+      "timezoneLabel": "Zona horaria",
+      "currencyLabel": "Moneda",
+      "unitsLabel": "Sistema de unidades",
+      "metric": "Métrico",
+      "imperial": "Imperial",
+      "previewTitle": "Vista previa"
+    },
+    "consent": {
+      "title": "Consentimientos",
+      "terms": "Acepto los Términos y Condiciones",
+      "privacy": "Acepto la Política de Privacidad",
+      "dataProcessing": "Autorizo el tratamiento de mis datos según la política aplicable",
+      "marketing": "Deseo recibir comunicaciones de bienestar (opcional)",
+      "analytics": "Permitir analítica anónima para mejorar la app (opcional)",
+      "submit": "Aceptar y continuar",
+      "legalPlaceholder": "Documento legal disponible tras activar el módulo de cumplimiento en tu región."
+    },
+    "errors": {
+      "saveFailed": "No pudimos guardar tus preferencias. Inténtalo de nuevo."
+    }
+  },
+  "dashboard": {
+    "greeting": "Hola, {name}",
+    "wellnessScore": "Tu bienestar",
+    "lastEvaluation": "Última evaluación: {when}",
+    "nextActionTitle": "Próxima acción",
+    "nextActionBody": "Completa tu evaluación para ver áreas de atención.",
+    "goToEvaluation": "Ir a evaluación",
+    "myPlan": "Mi Plan",
+    "dosha": "Constitución Dosha",
+    "empty": {
+      "title": "Empieza tu recorrido",
+      "body": "Realiza tu primera evaluación para descubrir áreas de bienestar a cuidar.",
+      "cta": "Empezar evaluación"
+    },
+    "areas": {
+      "digestion": "Digestión",
+      "energy": "Energía",
+      "rest": "Descanso"
+    }
+  },
+  "evaluation": {
+    "hubTitle": "Evaluaciones",
+    "biomagnetic": {
+      "title": "Bienestar integral",
+      "subtitle": "Evaluación biomagnética orientativa",
+      "duration": "~15 min · 12 secciones",
+      "start": "Iniciar"
+    },
+    "dosha": {
+      "title": "Constitución Dosha",
+      "subtitle": "Conoce tu tendencia ayurvédica",
+      "duration": "~8 min",
+      "start": "Iniciar",
+      "comingSoon": "Próximamente"
+    },
+    "biomagneticDisclaimer": {
+      "title": "Antes de comenzar",
+      "body": "Esta evaluación es orientativa. Responde con calma y honestidad.",
+      "continue": "Entiendo, continuar"
+    },
+    "start": {
+      "title": "Evaluación de bienestar",
+      "subtitle": "Marca las señales que reconozcas en ti. Lenguaje sencillo, sin términos médicos. Tu progreso se guarda solo.",
+      "begin": "Comenzar evaluación",
+      "continue": "Continuar evaluación",
+      "recentHistory": "Historial reciente",
+      "statusCompleted": "Completada",
+      "statusInProgress": "En progreso",
+      "error": "No se pudo iniciar"
+    },
+    "wizard": {
+      "loading": "Cargando evaluación…",
+      "noQuestionnaire": "No hay cuestionario activo. Contacta al administrador.",
+      "stepLabel": "Paso {current} de {total}",
+      "saving": "Guardando…",
+      "autosave": "Guardado automático",
+      "signalsSelected": "{count} señales seleccionadas en total",
+      "back": "Anterior",
+      "next": "Siguiente",
+      "complete": "Finalizar evaluación",
+      "completing": "Finalizando…"
+    }
+  },
+  "plan": {
+    "title": "Mi Plan",
+    "intro": "Sugerencias orientativas para acompañar tu bienestar diario.",
+    "description": "Tu plan de bienestar personalizado aparecerá aquí tras completar evaluaciones.",
+    "emptyCta": "Completar evaluación",
+    "exploreEvaluation": "Explorar evaluación",
+    "empty": {
+      "title": "Tu plan aparecerá aquí",
+      "body": "Completa una evaluación para ver recomendaciones personalizadas."
+    }
+  },
+  "history": {
+    "empty": {
+      "title": "Aún no hay historial",
+      "body": "Cuando completes una evaluación, aparecerá aquí tu progreso.",
+      "cta": "Comenzar evaluación"
+    },
+    "filters": {
+      "all": "Todos",
+      "biomagnetic": "Biomagnética",
+      "dosha": "Dosha"
+    },
+    "types": {
+      "biomagnetic": "Biomagnética",
+      "dosha": "Dosha"
+    },
+    "itemSummary": "Score {score}% · {signals} señales"
+  },
+  "results": {
+    "title": "Resultados",
+    "subtitle": "Tu mapa de bienestar más reciente.",
+    "empty": {
+      "title": "Sin resultados todavía",
+      "body": "Completa tu evaluación para ver tus insights de bienestar.",
+      "cta": "Ir a evaluación"
+    },
+    "detail": {
+      "title": "Tu mapa de bienestar",
+      "scoreLabel": "Puntuación de bienestar",
+      "areasTitle": "Áreas de atención",
+      "viewPlan": "Ver Mi Plan"
+    }
+  },
+  "settings": {
+    "title": "Ajustes",
+    "signOut": "Cerrar sesión",
+    "sections": {
+      "account": "Cuenta",
+      "regional": "Regional",
+      "privacy": "Privacidad"
+    },
+    "account": {
+      "email": "Correo",
+      "password": "Contraseña"
+    },
+    "regional": {
+      "country": "País",
+      "language": "Idioma",
+      "timezone": "Zona horaria",
+      "currency": "Moneda",
+      "units": "Unidades"
+    },
+    "privacy": {
+      "link": "Privacidad y datos",
+      "title": "Privacidad y datos",
+      "description": "Gestiona exportación, rectificación y eliminación de tus datos.",
+      "export": "Solicitar exportación",
+      "exportDescription": "Recibirás un enlace para descargar una copia de tus datos.",
+      "delete": "Solicitar eliminación",
+      "deleteDescription": "Inicia un proceso de eliminación con periodo de gracia.",
+      "comingSoon": "Las solicitudes de privacidad estarán disponibles pronto."
+    }
+  },
+  "countries": {
+    "MX": "México",
+    "US": "Estados Unidos",
+    "BO": "Bolivia",
+    "CO": "Colombia",
+    "CL": "Chile",
+    "AR": "Argentina",
+    "GB": "Reino Unido",
+    "DE": "Alemania",
+    "FR": "Francia",
+    "IT": "Italia"
+  }
+}

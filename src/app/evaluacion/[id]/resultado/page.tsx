@@ -1,10 +1,14 @@
-import { EvaluationResultPage } from "@/components/evaluation/evaluation-result";
+import { redirect } from "next/navigation";
+
+import { BIOMagnetic_EVAL_ROUTES } from "@/config/routes";
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function EvaluacionResultadoPage({ params }: PageProps) {
+export default async function LegacyEvaluacionResultRedirectPage({
+  params,
+}: PageProps) {
   const { id } = await params;
-  return <EvaluationResultPage evaluationId={id} />;
+  redirect(BIOMagnetic_EVAL_ROUTES.result(id));
 }

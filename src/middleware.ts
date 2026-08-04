@@ -3,11 +3,33 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import {
   isAdminPath,
+  isOnboardingPath,
   isPatientPath,
   isPublicPath,
   isTherapistPath,
+  mapLegacyEvalPath,
   MARKETING_ROUTES,
+  ONBOARDING_ROUTES,
+  PATIENT_ROUTES,
 } from "@/config/routes";
+import { needsConsentGate, resolvePostAuthPath } from "@/lib/ice/profile";
+
+async function fetchConsentStatus(
+  supabase: ReturnType<typeof createServerClient>,
+  userId: string
+): Promise<"pending" | "complete" | "reaccept_required" | null> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("consent_status")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error || !data?.consent_status) {
+    return null;
+  }
+
+  return data.consent_status as "pending" | "complete" | "reaccept_required";
+}
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -36,14 +58,22 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
+
+  const legacyRedirect = mapLegacyEvalPath(pathname);
+  if (legacyRedirect) {
+    const url = request.nextUrl.clone();
+    url.pathname = legacyRedirect;
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
   const isLogin = pathname === MARKETING_ROUTES.login;
-  const isLegacyEval = pathname.startsWith("/evaluacion");
   const isEvalApi = pathname.startsWith("/api/evaluations");
   const requiresAuth =
     isAdminPath(pathname) ||
     isPatientPath(pathname) ||
     isTherapistPath(pathname) ||
-    isLegacyEval ||
+    isOnboardingPath(pathname) ||
     isEvalApi;
 
   if (requiresAuth && !user && !isLogin) {
@@ -53,13 +83,30 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user && isLogin) {
-    const redirectTo = request.nextUrl.searchParams.get("redirect");
-    const url = request.nextUrl.clone();
-    url.pathname =
-      redirectTo && !isPublicPath(redirectTo) ? redirectTo : "/app/dashboard";
-    url.search = "";
-    return NextResponse.redirect(url);
+  if (user) {
+    const consentStatus = await fetchConsentStatus(supabase, user.id);
+
+    if (needsConsentGate(consentStatus) && isPatientPath(pathname)) {
+      const url = request.nextUrl.clone();
+      url.pathname = ONBOARDING_ROUTES.root;
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+
+    if (consentStatus === "complete" && isOnboardingPath(pathname)) {
+      const url = request.nextUrl.clone();
+      url.pathname = PATIENT_ROUTES.dashboard;
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+
+    if (isLogin) {
+      const redirectTo = request.nextUrl.searchParams.get("redirect");
+      const url = request.nextUrl.clone();
+      url.pathname = resolvePostAuthPath(consentStatus, redirectTo);
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
   }
 
   return response;
@@ -71,9 +118,12 @@ export const config = {
     "/register",
     "/forgot-password",
     "/login",
+    "/onboarding",
+    "/onboarding/:path*",
     "/app/:path*",
     "/therapist/:path*",
     "/admin/:path*",
+    "/evaluacion",
     "/evaluacion/:path*",
     "/api/evaluations",
     "/api/evaluations/:path*",

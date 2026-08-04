@@ -194,7 +194,7 @@ export function KnowledgeImportPanel() {
         <h2 className="font-medium mb-2">Cuestionario dinámico</h2>
         <p className="text-sm text-[var(--muted)] mb-4">
           Tras publicar la KB, compila el cuestionario para que los usuarios puedan
-          evaluarse en <code className="text-xs">/evaluacion</code>.
+          evaluarse en <code className="text-xs">/app/evaluation/biomagnetic</code>.
         </p>
         <div className="flex flex-wrap items-center gap-4">
           <button

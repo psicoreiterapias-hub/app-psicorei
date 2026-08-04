@@ -1,5 +1,7 @@
-import { EvaluationStartPage } from "@/components/evaluation/evaluation-start";
+import { redirect } from "next/navigation";
 
-export default function EvaluacionPage() {
-  return <EvaluationStartPage />;
+import { BIOMagnetic_EVAL_ROUTES } from "@/config/routes";
+
+export default function LegacyEvaluacionRedirectPage() {
+  redirect(BIOMagnetic_EVAL_ROUTES.start);
 }

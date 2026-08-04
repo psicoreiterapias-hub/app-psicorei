@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { PATIENT_ROUTES } from "@/config/routes";
+
 export function EvaluationResultPage({ evaluationId }: { evaluationId: string }) {
   const [data, setData] = useState<{
     result: {
@@ -72,7 +74,7 @@ export function EvaluationResultPage({ evaluationId }: { evaluationId: string })
       )}
 
       <Link
-        href="/evaluacion"
+        href={PATIENT_ROUTES.evaluation}
         className="block rounded-xl bg-[var(--primary)] py-3 text-center font-medium text-white hover:bg-[var(--primary-hover)]"
       >
         Volver al inicio

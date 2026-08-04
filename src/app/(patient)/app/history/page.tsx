@@ -1,14 +1,20 @@
-import { RoutePlaceholder } from "@/components/layouts/route-placeholder";
-import { EMPTY_STATE_PRESETS } from "@/design-system";
+import { redirect } from "next/navigation";
 
-export default function PatientHistoryPlaceholderPage() {
-  return (
-    <RoutePlaceholder
-      routeName="/app/history"
-      illustration={EMPTY_STATE_PRESETS.noHistory.illustration}
-      title={EMPTY_STATE_PRESETS.noHistory.title}
-      description={EMPTY_STATE_PRESETS.noHistory.description}
-      actionLabel={EMPTY_STATE_PRESETS.noHistory.actionLabel}
-    />
-  );
+import { HistoryView } from "@/components/patient/history-view";
+import { getPatientWellnessSnapshot } from "@/lib/patient/wellness-data";
+import { createClient } from "@/lib/supabase/server";
+
+export default async function PatientHistoryPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const snapshot = await getPatientWellnessSnapshot(user.id);
+
+  return <HistoryView evaluations={snapshot.evaluations} />;
 }

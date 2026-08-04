@@ -1,0 +1,235 @@
+{
+  "common": {
+    "continue": "Continue",
+    "back": "Back",
+    "save": "Save",
+    "loading": "Loading…",
+    "retry": "Retry",
+    "appName": "Psicorei"
+  },
+  "compliance": {
+    "disclaimer": {
+      "core": "Psicorei provides wellness guidance. It does not replace medical diagnosis or treatment. If symptoms persist, consult a healthcare professional.",
+      "dashboard": "Wellness guidance only. Not medical advice.",
+      "evaluationHub": "Evaluations are orientational and do not constitute a medical diagnosis.",
+      "registration": "By continuing you accept our terms and policies for your country."
+    }
+  },
+  "landing": {
+    "eyebrow": "Integral wellness",
+    "hero": {
+      "title": "Understand your wellness with clarity",
+      "subtitle": "Orientational assessments, lifestyle suggestions, and a personal space to care for yourself.",
+      "ctaPrimary": "Create account",
+      "ctaSecondary": "Sign in"
+    },
+    "features": {
+      "1": {
+        "title": "Biomagnetic assessment",
+        "body": "Explore focus areas through a guided questionnaire in plain language."
+      },
+      "2": {
+        "title": "My Plan",
+        "body": "Receive orientational suggestions based on your responses."
+      },
+      "3": {
+        "title": "Privacy by design",
+        "body": "Consents, regionalization, and data control from day one."
+      }
+    },
+    "footer": "Psicorei — wellness guidance, not medical diagnosis.",
+    "footerAppLink": "Go to app"
+  },
+  "auth": {
+    "register": {
+      "title": "Create your account",
+      "subtitle": "Start your wellness journey in a few minutes.",
+      "fullName": "Full name",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign up",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Sign in"
+    }
+  },
+  "onboarding": {
+    "stepLabel": "Step {current} of {total}",
+    "country": {
+      "title": "Your country and language",
+      "hint": "We personalize formats, currency, and legal notices for your location.",
+      "countryLabel": "Country of residence",
+      "languageLabel": "Preferred language",
+      "detectedHint": "We detected your browser language. You can change it."
+    },
+    "regional": {
+      "title": "Regional preferences",
+      "timezoneLabel": "Time zone",
+      "currencyLabel": "Currency",
+      "unitsLabel": "Unit system",
+      "metric": "Metric",
+      "imperial": "Imperial",
+      "previewTitle": "Preview"
+    },
+    "consent": {
+      "title": "Consents",
+      "terms": "I accept the Terms and Conditions",
+      "privacy": "I accept the Privacy Policy",
+      "dataProcessing": "I authorize processing of my data under the applicable policy",
+      "marketing": "I want wellness communications (optional)",
+      "analytics": "Allow anonymous analytics to improve the app (optional)",
+      "submit": "Accept and continue",
+      "legalPlaceholder": "Legal document will be available once compliance is enabled for your region."
+    },
+    "errors": {
+      "saveFailed": "We could not save your preferences. Please try again."
+    }
+  },
+  "dashboard": {
+    "greeting": "Hello, {name}",
+    "wellnessScore": "Your wellness",
+    "lastEvaluation": "Last evaluation: {when}",
+    "nextActionTitle": "Next step",
+    "nextActionBody": "Complete your evaluation to see focus areas.",
+    "goToEvaluation": "Go to evaluation",
+    "myPlan": "My Plan",
+    "dosha": "Dosha constitution",
+    "empty": {
+      "title": "Start your journey",
+      "body": "Take your first evaluation to discover wellness areas to nurture.",
+      "cta": "Start evaluation"
+    },
+    "areas": {
+      "digestion": "Digestion",
+      "energy": "Energy",
+      "rest": "Rest"
+    }
+  },
+  "evaluation": {
+    "hubTitle": "Evaluations",
+    "biomagnetic": {
+      "title": "Integral wellness",
+      "subtitle": "Orientational biomagnetic evaluation",
+      "duration": "~15 min · 12 sections",
+      "start": "Start"
+    },
+    "dosha": {
+      "title": "Dosha constitution",
+      "subtitle": "Discover your ayurvedic tendency",
+      "duration": "~8 min",
+      "start": "Start",
+      "comingSoon": "Coming soon"
+    },
+    "biomagneticDisclaimer": {
+      "title": "Before you begin",
+      "body": "This evaluation is orientational. Answer calmly and honestly.",
+      "continue": "I understand, continue"
+    },
+    "start": {
+      "title": "Wellness evaluation",
+      "subtitle": "Mark the signals you recognize in yourself. Plain language, no medical terms. Your progress saves automatically.",
+      "begin": "Start evaluation",
+      "continue": "Continue evaluation",
+      "recentHistory": "Recent history",
+      "statusCompleted": "Completed",
+      "statusInProgress": "In progress",
+      "error": "Could not start"
+    },
+    "wizard": {
+      "loading": "Loading evaluation…",
+      "noQuestionnaire": "No active questionnaire. Contact your administrator.",
+      "stepLabel": "Step {current} of {total}",
+      "saving": "Saving…",
+      "autosave": "Autosaved",
+      "signalsSelected": "{count} signals selected in total",
+      "back": "Back",
+      "next": "Next",
+      "complete": "Complete evaluation",
+      "completing": "Completing…"
+    }
+  },
+  "plan": {
+    "title": "My Plan",
+    "intro": "Orientational suggestions to support your daily wellness.",
+    "description": "Your personalized wellness plan will appear here after you complete evaluations.",
+    "emptyCta": "Complete evaluation",
+    "exploreEvaluation": "Explore evaluation",
+    "empty": {
+      "title": "Your plan will appear here",
+      "body": "Complete an evaluation to see personalized recommendations."
+    }
+  },
+  "history": {
+    "empty": {
+      "title": "No history yet",
+      "body": "When you complete an evaluation, your progress will appear here.",
+      "cta": "Start evaluation"
+    },
+    "filters": {
+      "all": "All",
+      "biomagnetic": "Biomagnetic",
+      "dosha": "Dosha"
+    },
+    "types": {
+      "biomagnetic": "Biomagnetic",
+      "dosha": "Dosha"
+    },
+    "itemSummary": "Score {score}% · {signals} signals"
+  },
+  "results": {
+    "title": "Results",
+    "subtitle": "Your most recent wellness map.",
+    "empty": {
+      "title": "No results yet",
+      "body": "Complete your evaluation to see your wellness insights.",
+      "cta": "Go to evaluation"
+    },
+    "detail": {
+      "title": "Your wellness map",
+      "scoreLabel": "Wellness score",
+      "areasTitle": "Focus areas",
+      "viewPlan": "View My Plan"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "signOut": "Sign out",
+    "sections": {
+      "account": "Account",
+      "regional": "Regional",
+      "privacy": "Privacy"
+    },
+    "account": {
+      "email": "Email",
+      "password": "Password"
+    },
+    "regional": {
+      "country": "Country",
+      "language": "Language",
+      "timezone": "Time zone",
+      "currency": "Currency",
+      "units": "Units"
+    },
+    "privacy": {
+      "link": "Privacy and data",
+      "title": "Privacy and data",
+      "description": "Manage export, rectification, and deletion of your data.",
+      "export": "Request export",
+      "exportDescription": "You will receive a link to download a copy of your data.",
+      "delete": "Request deletion",
+      "deleteDescription": "Start a deletion process with a grace period.",
+      "comingSoon": "Privacy requests will be available soon."
+    }
+  },
+  "countries": {
+    "MX": "Mexico",
+    "US": "United States",
+    "BO": "Bolivia",
+    "CO": "Colombia",
+    "CL": "Chile",
+    "AR": "Argentina",
+    "GB": "United Kingdom",
+    "DE": "Germany",
+    "FR": "France",
+    "IT": "Italy"
+  }
+}
